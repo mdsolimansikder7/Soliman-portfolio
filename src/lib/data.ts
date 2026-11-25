@@ -38,8 +38,8 @@ export const skillGroups = [
     skills: [
       "Node.js",
       "REST APIs",
-      "Python",
-      "Django",
+        "Express.js",
+      "Mongoose",
       "SQL",
       "MongoDB",
     ],
