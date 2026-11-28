@@ -66,7 +66,8 @@ export type Project = {
   description: string;
   stack: string[];
   image: string;
-  liveUrl: string;
+  liveUrl?: string;
+  marketplaceUrl?: string;
   repoUrl: string;
   challenges: string[];
   improvements: string[];
@@ -277,7 +278,7 @@ export const projects: Project[] = [
 
     image: "/images/git-folder-manager.webp",
 
-    liveUrl:
+    marketplaceUrl:
       "https://marketplace.visualstudio.com/items?itemName=mdsolimansikder07.git-folder-manage",
 
     repoUrl: "https://github.com/mdsolimansikder7/Git-Folder-Manager",
@@ -606,6 +607,55 @@ export const projects: Project[] = [
       "Strengthen authentication, authorization, and API security.",
       "Improve deployment configuration for persistent real-time connections.",
       "Add automated tests, accessibility improvements, and performance monitoring.",
+    ],
+  },
+
+  {
+    slug: "duotab-extension",
+    name: "DuoTab",
+    category: "Browser Extension",
+    featured: "Microsoft Edge Add-on",
+
+    summary:
+      "A Microsoft Edge extension to manage multiple tab sessions with separate login experiences, save and reopen browser windows, and back up session data, all stored locally.",
+
+    description:
+      "DuoTab is a Manifest V3 extension for Microsoft Edge that helps you organize browser sessions from one simple popup. You can create one or many session tabs, each with its own login experience, so you can stay signed in to different accounts on the same website at the same time. Live sessions are listed in one place, and you can search saved sessions, save your current browser window, reopen it later and restore recently closed sessions. Session data can be exported and imported as JSON files for backup, without including cookie jars, and everything is stored locally in the browser. It includes dark and light themes and is built with vanilla HTML, CSS and JavaScript using Chromium extension APIs, with no build tools or external dependencies. DuoTab is published on the Microsoft Edge Add-ons store.",
+
+    stack: [
+      "JavaScript",
+      "HTML5",
+      "CSS3",
+      "Chrome Extension APIs",
+      "Manifest V3",
+      "Browser Storage API",
+      "Microsoft Edge Add-ons",
+    ],
+
+    image: "/images/duotab.webp",
+
+    marketplaceUrl:
+      "https://microsoftedge.microsoft.com/addons/detail/duotab/odofmkkkpgbalflhgbaifgfieheamdmm",
+
+    repoUrl: "https://github.com/mdsolimansikder7/DuoTab-Extension",
+
+    challenges: [
+      "Giving each session tab its own login experience inside a single browser profile.",
+      "Handling cookies per session, including HttpOnly cookie behavior that cannot be perfectly replicated.",
+      "Working within Manifest V3 limits using a background service worker, content scripts and a popup.",
+      "Making session data portable with JSON import and export, while keeping cookie jars out of exported files.",
+      "Dealing with storage that is not fully isolated, such as IndexedDB, Cache Storage and service workers.",
+      "Keeping OAuth, SSO and WebSocket based sites working with injected sessions.",
+      "Building a clean popup UI with search and consistent dark and light themes.",
+    ],
+
+    improvements: [
+      "Improve compatibility with OAuth, SSO and other modern authentication flows.",
+      "Add stronger storage isolation for IndexedDB and Cache Storage.",
+      "Add session names, colors, folders and tags for easier organization.",
+      "Add keyboard shortcuts for creating and switching sessions.",
+      "Add encrypted backups for exported session files.",
+      "Publish to the Chrome Web Store and other Chromium browsers.",
     ],
   },
 ]

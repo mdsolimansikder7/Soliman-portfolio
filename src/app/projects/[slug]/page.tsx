@@ -47,12 +47,6 @@ export default async function ProjectDetails({
 
   if (!project) notFound();
 
-  const isExtension =
-    project.slug === "git-folder-manager";
-
-  const marketplaceUrl =
-    "https://marketplace.visualstudio.com/items?itemName=mdsolimansikder07.git-folder-manage";
-
   return (
     <main className="details-shell">
       <header className="details-header">
@@ -110,9 +104,7 @@ export default async function ProjectDetails({
 
         <div className="detail-actions">
 
-          {/* Live Project - Other Projects Only */}
-
-          {!isExtension && project.liveUrl && (
+          {project.liveUrl && (
             <a
               className="button-primary"
               href={project.liveUrl}
@@ -124,12 +116,10 @@ export default async function ProjectDetails({
             </a>
           )}
 
-          {/* Marketplace - Extension Only */}
-
-          {isExtension && (
+          {project.marketplaceUrl && (
             <a
               className="button-primary"
-              href={marketplaceUrl}
+              href={project.marketplaceUrl}
               target="_blank"
               rel="noopener noreferrer"
             >
