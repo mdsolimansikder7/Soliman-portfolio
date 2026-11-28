@@ -658,4 +658,57 @@ export const projects: Project[] = [
       "Publish to the Chrome Web Store and other Chromium browsers.",
     ],
   },
+
+  {
+    slug: "gearloop",
+    name: "GearLoop",
+    category: "Marketplace",
+    featured: "Full-Stack Web App",
+
+    summary:
+      "An equipment rental marketplace that connects owners with renters across construction, photography, vehicles, agriculture, electronics and event gear, with secure Stripe payments.",
+
+    description:
+      "GearLoop is a full-stack rental marketplace where owners list equipment and renters book it by the day, week or month. Users can browse the full catalogue, filter by category such as construction, photography, vehicles and transportation, agriculture, electronics and event equipment, check availability, pick rental dates and save favorites. Payments are processed securely through Stripe, and bookings are confirmed automatically after a successful payment. Owner listings are reviewed by an admin before they go live, and featured and recently added equipment keep the home page fresh. Renters can also leave a star rating and review after a completed rental. The site also includes How It Works, About and Contact pages, and is deployed on Vercel.",
+
+    stack: [
+      "Next.js",
+      "React",
+      "TypeScript",
+      "Tailwind CSS",
+      "shadcn/ui",
+      "Node.js",
+      "Express.js",
+      "MongoDB",
+      "Better Auth",
+      "Stripe",
+      "JWT",
+      "Recharts",
+      "Vercel",
+    ],
+
+    image: "/images/gearloop.webp",
+
+    liveUrl: "https://gearloop-rent.vercel.app",
+
+    repoUrl: "https://github.com/mdsolimansikder7/Gearloop",
+
+    challenges: [
+      "Designing a booking flow that checks availability and prevents overlapping rental dates.",
+      "Integrating Stripe checkout and confirming bookings after a successful payment.",
+      "Handling separate experiences for customers, owners and admins, including role based access.",
+      "Building category filtering and search across a large equipment catalogue.",
+      "Keeping equipment cards, prices and availability badges consistent across screen sizes.",
+      "Deploying the frontend and backend and connecting them securely in production.",
+    ],
+
+    improvements: [
+      "Add saved searches and availability alerts for equipment that is currently rented out.",
+      "Add an in-app chat between owners and renters.",
+      "Add delivery tracking and pickup reminders.",
+      "Add map based search to find equipment near the renter.",
+      "Add downloadable invoices and rental receipts for completed bookings.",
+      "Add multi-language and multi-currency support.",
+    ],
+  },
 ]
