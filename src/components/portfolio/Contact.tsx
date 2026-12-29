@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, type FormEvent } from "react";
@@ -11,10 +10,21 @@ import {
   Send,
   CheckCircle2,
 } from "lucide-react";
-import { profile } from "@/lib/data";
+import {
+  defaultContactSection,
+  profile as defaultProfile,
+  type ContactSectionData,
+  type ProfileData,
+} from "@/lib/data";
 import SocialIcon from "./SocialIcon";
 
-export default function Contact() {
+export default function Contact({
+  profile = defaultProfile,
+  contact = defaultContactSection,
+}: {
+  profile?: ProfileData;
+  contact?: ContactSectionData;
+}) {
   const [sending, setSending] = useState(false);
   const [status, setStatus] = useState<{
     type: "success" | "error";
@@ -89,7 +99,6 @@ export default function Contact() {
     });
   }
 
-  // Open Gmail in the browser instead of invoking a mail application.
   const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(
     profile.email
   )}`;
@@ -100,13 +109,13 @@ export default function Contact() {
         <div className="contact-band-inner">
           <div>
             <span className="section-overline">
-              HAVE A PROJECT IN MIND?
+              {contact.bandOverline}
             </span>
 
             <h2>
-              Let&apos;s make something
+              {contact.bandHeadingLine1}
               <br />
-              <span>meaningful.</span>
+              <span>{contact.bandHeadingAccent}</span>
             </h2>
           </div>
 
@@ -115,7 +124,7 @@ export default function Contact() {
             onClick={goToContactForm}
             className="contact-band-button"
           >
-            Start a conversation <ArrowUpRight size={18} />
+            {contact.bandButtonText} <ArrowUpRight size={18} />
           </button>
 
           <div className="contact-band-orb" />
@@ -130,20 +139,16 @@ export default function Contact() {
 
         <div className="contact-grid">
           <div className="contact-intro">
-            <p className="section-overline">
-              OPEN TO GOOD CONVERSATIONS
-            </p>
+            <p className="section-overline">{contact.overline}</p>
 
             <h2>
-              Have a good one
+              {contact.headingLine1}
               <br />
-              in <span>mind?</span>
+              {contact.headingPrefix2}{" "}
+              <span>{contact.headingAccent}</span>
             </h2>
 
-            <p>
-              Whether it&apos;s a collaboration, an opportunity,
-              or just a conversation about the web — my inbox is open.
-            </p>
+            <p>{contact.description}</p>
 
             <div className="contact-methods">
               <a

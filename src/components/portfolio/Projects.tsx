@@ -4,11 +4,26 @@ import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { ArrowUpRight, Sparkles } from "lucide-react";
-import { projects, profile } from "@/lib/data";
+import {
+  projects as defaultProjects,
+  profile as defaultProfile,
+  type ProfileData,
+  type Project,
+} from "@/lib/data";
 import SocialIcon from "./SocialIcon";
 
-export default function Projects() {
-  const totalProjects = String(projects.length).padStart(2, "0");
+export default function Projects({
+  projects = defaultProjects,
+  profile = defaultProfile,
+}: {
+  projects?: Project[];
+  profile?: ProfileData;
+}) {
+  const visibleProjects = projects.filter((p) => !p.hidden);
+  const totalProjects = String(visibleProjects.length).padStart(
+    2,
+    "0"
+  );
 
   return (
     <section className="section-wrap section-block" id="projects">
@@ -19,7 +34,9 @@ export default function Projects() {
 
       <div className="section-heading-row">
         <div>
-          <p className="section-overline">A FEW THINGS I&apos;VE BUILT</p>
+          <p className="section-overline">
+            A FEW THINGS I&apos;VE BUILT
+          </p>
           <h2>
             Made with <span>intention.</span>
           </h2>
@@ -36,7 +53,7 @@ export default function Projects() {
       </div>
 
       <div className="projects-grid">
-        {projects.map((project, i) => (
+        {visibleProjects.map((project, i) => (
           <motion.article
             className="project-card"
             key={project.slug}
@@ -51,7 +68,7 @@ export default function Projects() {
             >
               <div className="project-art">
                 <Image
-                  src={project.image}
+                  src={project.image || "/images/screenshot-home.webp"}
                   alt={`${project.name} project cover`}
                   fill
                   sizes="(max-width: 750px) 90vw, (max-width: 1100px) 45vw, 33vw"
@@ -98,15 +115,17 @@ export default function Projects() {
                   View project details <ArrowUpRight size={16} />
                 </Link>
 
-                <a
-                  href={project.repoUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label={`${project.name} repository`}
-                  className="project-github"
-                >
-                  <SocialIcon type="github" />
-                </a>
+                {project.repoUrl && (
+                  <a
+                    href={project.repoUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label={`${project.name} repository`}
+                    className="project-github"
+                  >
+                    <SocialIcon type="github" />
+                  </a>
+                )}
               </div>
             </div>
           </motion.article>

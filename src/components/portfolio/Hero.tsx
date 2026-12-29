@@ -1,6 +1,6 @@
-
 "use client";
 
+import { Fragment } from "react";
 import Image from "next/image";
 import { motion, useReducedMotion } from "framer-motion";
 import {
@@ -12,10 +12,21 @@ import {
   Mail,
   MapPin,
 } from "lucide-react";
-import { profile } from "@/lib/data";
+import {
+  defaultHero,
+  profile as defaultProfile,
+  type HeroData,
+  type ProfileData,
+} from "@/lib/data";
 import SocialIcon from "./SocialIcon";
 
-export default function Hero() {
+export default function Hero({
+  profile = defaultProfile,
+  hero = defaultHero,
+}: {
+  profile?: ProfileData;
+  hero?: HeroData;
+}) {
   const reduce = useReducedMotion();
 
   const resume = () => {
@@ -32,10 +43,14 @@ export default function Hero() {
     }
   };
 
-  // Open Gmail in the browser instead of the default mail application.
   const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(
     profile.email
   )}`;
+
+  const focusList =
+    hero.focusItems && hero.focusItems.length > 0
+      ? hero.focusItems
+      : defaultHero.focusItems;
 
   return (
     <>
@@ -48,28 +63,32 @@ export default function Hero() {
         >
           <div className="eyebrow status-pill">
             <span className="status-dot" />
-            FULL STACK DEVELOPER
-            <span className="pill-divider" />
-            OPEN TO OPPORTUNITIES
+            {hero.badgeRole}
+            {hero.badgeStatus && (
+              <>
+                <span className="pill-divider" />
+                {hero.badgeStatus}
+              </>
+            )}
           </div>
 
           <h1>
-            I craft digital
+            {hero.headlineTop}
             <span className="headline-line">
-              experiences
+              {hero.headlineAccent}
               <span className="headline-period">.</span>
             </span>
           </h1>
 
           <p className="hero-description">
-            Hey, I&apos;m <strong>{profile.name}</strong> — a
-            full stack developer who turns ideas into clear,
-            thoughtful, and engaging web experiences.
+            {hero.introPrefix || "Hey, I'm"}{" "}
+            <strong>{profile.name}</strong> — {hero.description}
           </p>
 
           <div className="hero-actions">
             <a className="button-primary" href="#projects">
-              Explore my work <ArrowDownRight size={18} />
+              {hero.primaryCtaText || "Explore my work"}{" "}
+              <ArrowDownRight size={18} />
             </a>
 
             <button
@@ -78,7 +97,7 @@ export default function Hero() {
               onClick={resume}
             >
               <Download size={16} />
-              Resume
+              {hero.resumeButtonText || "Resume"}
               <ArrowUpRight size={14} />
             </button>
           </div>
@@ -106,7 +125,6 @@ export default function Hero() {
               <SocialIcon type="linkedin" />
             </a>
 
-            {/* Opens Gmail in a new browser tab */}
             <a
               href={gmailUrl}
               target="_blank"
@@ -146,13 +164,13 @@ export default function Hero() {
             <div className="portrait-topline">
               <span>PROFILE_01</span>
               <span className="live-indicator">
-                ● AVAILABLE
+                {hero.availabilityText}
               </span>
             </div>
 
             <div className="portrait-image-wrap">
               <Image
-                src={profile.photo}
+                src={profile.photo || "/images/profile.png"}
                 alt={`Portrait of ${profile.name}`}
                 fill
                 priority
@@ -162,8 +180,8 @@ export default function Hero() {
             </div>
 
             <div className="portrait-bottomline">
-              <span>BUILDING WITH PURPOSE</span>
-              <span>BD · 2026</span>
+              <span>{hero.portraitCaptionLeft}</span>
+              <span>{hero.portraitCaptionRight}</span>
             </div>
           </div>
 
@@ -181,8 +199,8 @@ export default function Hero() {
             </span>
 
             <div>
-              <strong>Clean code</strong>
-              <small>Thoughtful by design</small>
+              <strong>{hero.floatingCard1Title}</strong>
+              <small>{hero.floatingCard1Sub}</small>
             </div>
           </motion.div>
 
@@ -202,17 +220,17 @@ export default function Hero() {
             </span>
 
             <div>
-              <strong>Modern stack</strong>
-              <small>React · Next · TypeScript</small>
+              <strong>{hero.floatingCard2Title}</strong>
+              <small>{hero.floatingCard2Sub}</small>
             </div>
           </motion.div>
 
           <span className="visual-coordinate coord-top">
-            DHAKA / BANGLADESH
+            {hero.coordTop}
           </span>
 
           <span className="visual-coordinate coord-bottom">
-            FIG. 01 — THE BUILDER
+            {hero.coordBottom}
           </span>
         </motion.div>
 
@@ -226,13 +244,12 @@ export default function Hero() {
       <section className="signal-strip">
         <div className="signal-inner">
           <span className="signal-label">✳ CURRENT FOCUS</span>
-          <span>Responsive interfaces</span>
-          <b>✳</b>
-          <span>Useful digital products</span>
-          <b>✳</b>
-          <span>Full-stack growth</span>
-          <b>✳</b>
-          <span>Continuous learning</span>
+          {focusList.map((item, idx) => (
+            <Fragment key={`${item}-${idx}`}>
+              <span>{item}</span>
+              {idx < focusList.length - 1 && <b>✳</b>}
+            </Fragment>
+          ))}
         </div>
       </section>
     </>

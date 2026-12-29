@@ -1,5 +1,25 @@
-export const profile = {
+export type ProfileData = {
+  name: string;
+  brandFirst: string;
+  brandSuffix: string;
+  brandMark: string;
+  role: string;
+  location: string;
+  github: string;
+  linkedin: string;
+  email: string;
+  phone: string;
+  resumePath: string;
+  photo: string;
+  footerTagline: string;
+  footerLocation: string;
+};
+
+export const profile: ProfileData = {
   name: "Md. Soliman Sikder",
+  brandFirst: "soliman",
+  brandSuffix: "dev",
+  brandMark: "S.",
   role: "Full Stack Developer",
   location: "Dhaka, Bangladesh",
   github: "https://github.com/mdsolimansikder7",
@@ -8,6 +28,8 @@ export const profile = {
   phone: "+8801791445773",
   resumePath: "/resume/Md_Soliman_Sikder_Resume.pdf",
   photo: "/images/profile.png",
+  footerTagline: "Designed with curiosity. Built with care.",
+  footerLocation: "MADE IN BANGLADESH",
 };
 
 export const navItems = [
@@ -18,10 +40,112 @@ export const navItems = [
   { label: "Contact", href: "#contact" },
 ];
 
-export const skillGroups = [
+export type HeroData = {
+  badgeRole: string;
+  badgeStatus: string;
+  headlineTop: string;
+  headlineAccent: string;
+  introPrefix: string;
+  description: string;
+  primaryCtaText: string;
+  resumeButtonText: string;
+  availabilityText: string;
+  portraitCaptionLeft: string;
+  portraitCaptionRight: string;
+  floatingCard1Title: string;
+  floatingCard1Sub: string;
+  floatingCard2Title: string;
+  floatingCard2Sub: string;
+  coordTop: string;
+  coordBottom: string;
+  focusItems: string[];
+};
+
+export const defaultHero: HeroData = {
+  badgeRole: "FULL STACK DEVELOPER",
+  badgeStatus: "OPEN TO OPPORTUNITIES",
+  headlineTop: "I craft digital",
+  headlineAccent: "experiences",
+  introPrefix: "Hey, I'm",
+  description:
+    "a full stack developer who turns ideas into clear, thoughtful, and engaging web experiences.",
+  primaryCtaText: "Explore my work",
+  resumeButtonText: "Resume",
+  availabilityText: "● AVAILABLE",
+  portraitCaptionLeft: "BUILDING WITH PURPOSE",
+  portraitCaptionRight: "BD · 2026",
+  floatingCard1Title: "Clean code",
+  floatingCard1Sub: "Thoughtful by design",
+  floatingCard2Title: "Modern stack",
+  floatingCard2Sub: "React · Next · TypeScript",
+  coordTop: "DHAKA / BANGLADESH",
+  coordBottom: "FIG. 01 — THE BUILDER",
+  focusItems: [
+    "Responsive interfaces",
+    "Useful digital products",
+    "Full-stack growth",
+    "Continuous learning",
+  ],
+};
+
+export type AboutPrinciple = {
+  icon: "mouse" | "layers" | "code" | "sparkles" | "globe";
+  title: string;
+  text: string;
+};
+
+export type AboutData = {
+  overline: string;
+  headingLine1: string;
+  headingAccent: string;
+  paragraphs: string[];
+  githubLinkText: string;
+  principles: AboutPrinciple[];
+};
+
+export const defaultAbout: AboutData = {
+  overline: "A LITTLE ABOUT THE PERSON BEHIND THE PIXELS",
+  headingLine1: "Curiosity first.",
+  headingAccent: "Code follows.",
+  paragraphs: [
+    "I enjoy the moment when a rough idea becomes something people can actually use. My journey started with the fundamentals of the web and grew into building interfaces with React and Next.js.",
+    "I care about the details: a layout that feels natural on a phone, content that is easy to scan, and interactions that make a product feel alive. I'm also exploring backend development so I can understand and build more of the complete experience.",
+    "Beyond code, I like exploring new tools, learning by building, and turning small experiments into practical projects. I believe good work comes from staying curious and improving every day.",
+  ],
+  githubLinkText: "A closer look at my code",
+  principles: [
+    {
+      icon: "mouse",
+      title: "User-first thinking",
+      text: "Interfaces should be intuitive, accessible, and genuinely helpful.",
+    },
+    {
+      icon: "layers",
+      title: "Details matter",
+      text: "Good spacing, clear hierarchy, and small interactions make the difference.",
+    },
+    {
+      icon: "code",
+      title: "Learn by shipping",
+      text: "Real projects turn concepts into skills and lessons into progress.",
+    },
+  ],
+};
+
+export type SkillGroup = {
+  id?: string;
+  title: string;
+  description: string;
+  icon?: "code" | "layers" | "globe";
+  skills: string[];
+};
+
+export const skillGroups: SkillGroup[] = [
   {
+    id: "frontend",
     title: "Frontend",
     description: "Interfaces that feel intuitive and polished.",
+    icon: "code",
     skills: [
       "HTML",
       "CSS",
@@ -33,30 +157,133 @@ export const skillGroups = [
     ],
   },
   {
+    id: "backend",
     title: "Backend & Data",
     description: "Learning how the complete product works.",
+    icon: "layers",
     skills: [
       "Node.js",
       "REST APIs",
-        "Express.js",
+      "Express.js",
       "Mongoose",
       "SQL",
       "MongoDB",
     ],
   },
   {
+    id: "tools",
     title: "Tools & Workflow",
     description: "Building, shipping, and improving reliably.",
-    skills: [
-      "Git",
-      "GitHub",
-      "Vercel",
-      "Figma",
-      "VS Code",
-      "Linux",
-    ],
+    icon: "globe",
+    skills: ["Git", "GitHub", "Vercel", "Figma", "VS Code", "Linux"],
   },
 ];
+
+export type SkillsSectionData = {
+  overline: string;
+  headingPrefix: string;
+  headingAccent: string;
+  aside: string;
+  groups: SkillGroup[];
+};
+
+export const defaultSkillsSection: SkillsSectionData = {
+  overline: "TOOLS I REACH FOR",
+  headingPrefix: "A growing",
+  headingAccent: "toolkit.",
+  aside:
+    "A practical stack for building modern interfaces today — and understanding more of the system behind them tomorrow.",
+  groups: skillGroups,
+};
+
+export type JourneyStep = {
+  id: string;
+  category: string;
+  date: string;
+  title: string;
+  text: string;
+  icon: "calendar" | "book" | "graduation" | "sparkles";
+  active?: boolean;
+};
+
+export type JourneyData = {
+  overline: string;
+  headingPrefix: string;
+  headingAccent: string;
+  aside: string;
+  steps: JourneyStep[];
+  noteLabel: string;
+  noteTitle: string;
+  noteText: string;
+  notePillars: string[];
+};
+
+export const defaultJourney: JourneyData = {
+  overline: "MY ACADEMIC BACKGROUND",
+  headingPrefix: "Learning today,",
+  headingAccent: "building tomorrow.",
+  aside:
+    "My journey from secondary education to computer science is driven by curiosity, continuous learning, and a passion for building useful digital products.",
+  steps: [
+    {
+      id: "bsc-cse",
+      category: "UNDERGRADUATE EDUCATION",
+      date: "2025 – PRESENT · 5TH SEMESTER",
+      title: "B.Sc. in Computer Science and Engineering",
+      text: "Currently pursuing my undergraduate degree in Computer Science and Engineering at Sonargaon University. I am in my 5th semester, strengthening my programming, software development, and problem-solving skills.",
+      icon: "calendar",
+      active: true,
+    },
+    {
+      id: "hsc",
+      category: "HIGHER SECONDARY EDUCATION",
+      date: "COMPLETED · 2023",
+      title: "Higher Secondary Certificate (HSC)",
+      text: "Completed my HSC in 2023 at Government Maulana Mohammad Ali College, building a strong academic foundation for my university studies.",
+      icon: "book",
+      active: false,
+    },
+    {
+      id: "ssc",
+      category: "SECONDARY EDUCATION",
+      date: "COMPLETED · 2021",
+      title: "Secondary School Certificate (SSC)",
+      text: "Completed my SSC in 2021 at Bindubasini Government Boys' High School, taking my first major step in my academic journey.",
+      icon: "graduation",
+      active: false,
+    },
+  ],
+  noteLabel: "CURRENT FOCUS",
+  noteTitle: "Growing as a computer science student and developer.",
+  noteText:
+    "Exploring modern web technologies, developing real-world projects, and strengthening my skills in full-stack development.",
+  notePillars: ["LEARN", "BUILD", "GROW"],
+};
+
+export type ContactSectionData = {
+  bandOverline: string;
+  bandHeadingLine1: string;
+  bandHeadingAccent: string;
+  bandButtonText: string;
+  overline: string;
+  headingLine1: string;
+  headingPrefix2: string;
+  headingAccent: string;
+  description: string;
+};
+
+export const defaultContactSection: ContactSectionData = {
+  bandOverline: "HAVE A PROJECT IN MIND?",
+  bandHeadingLine1: "Let's make something",
+  bandHeadingAccent: "meaningful.",
+  bandButtonText: "Start a conversation",
+  overline: "OPEN TO GOOD CONVERSATIONS",
+  headingLine1: "Have a good one",
+  headingPrefix2: "in",
+  headingAccent: "mind?",
+  description:
+    "Whether it's a collaboration, an opportunity, or just a conversation about the web — my inbox is open.",
+};
 
 export type Project = {
   slug: string;
@@ -73,6 +300,8 @@ export type Project = {
   improvements: string[];
   implementedFeatures?: string[];
   featured: string;
+  hidden?: boolean;
+  order?: number;
 };
 
 export const projects: Project[] = [
@@ -711,4 +940,36 @@ export const projects: Project[] = [
       "Add multi-language and multi-currency support.",
     ],
   },
-]
+];
+
+export type ContactMessage = {
+  id: string;
+  name: string;
+  email: string;
+  message: string;
+  read: boolean;
+  starred?: boolean;
+  emailDelivered?: boolean;
+  createdAt: string;
+};
+
+export type PortfolioContent = {
+  profile: ProfileData;
+  hero: HeroData;
+  about: AboutData;
+  skillsSection: SkillsSectionData;
+  journey: JourneyData;
+  projects: Project[];
+  contact: ContactSectionData;
+  updatedAt?: string;
+};
+
+export const defaultPortfolioContent: PortfolioContent = {
+  profile,
+  hero: defaultHero,
+  about: defaultAbout,
+  skillsSection: defaultSkillsSection,
+  journey: defaultJourney,
+  projects,
+  contact: defaultContactSection,
+};

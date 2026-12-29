@@ -1,5 +1,6 @@
 "use client";
 
+import { Fragment } from "react";
 import { motion } from "framer-motion";
 import {
   CalendarDays,
@@ -8,32 +9,29 @@ import {
   Sparkles,
   BookOpen,
 } from "lucide-react";
+import {
+  defaultJourney,
+  type JourneyData,
+  type JourneyStep,
+} from "@/lib/data";
 
-const steps = [
-  {
-    category: "UNDERGRADUATE EDUCATION",
-    date: "2025 – PRESENT · 5TH SEMESTER",
-    title: "B.Sc. in Computer Science and Engineering",
-    text: "Currently pursuing my undergraduate degree in Computer Science and Engineering at Sonargaon University. I am in my 5th semester, strengthening my programming, software development, and problem-solving skills.",
-    Icon: CalendarDays,
-  },
-  {
-    category: "HIGHER SECONDARY EDUCATION",
-    date: "COMPLETED · 2023",
-    title: "Higher Secondary Certificate (HSC)",
-    text: "Completed my HSC in 2023 at Government Maulana Mohammad Ali College, building a strong academic foundation for my university studies.",
-    Icon: BookOpen,
-  },
-  {
-    category: "SECONDARY EDUCATION",
-    date: "COMPLETED · 2021",
-    title: "Secondary School Certificate (SSC)",
-    text: "Completed my SSC in 2021 at Bindubasini Government Boys' High School, taking my first major step in my academic journey.",
-    Icon: GraduationCap,
-  },
-];
+const stepIcons: Record<JourneyStep["icon"], typeof CalendarDays> = {
+  calendar: CalendarDays,
+  book: BookOpen,
+  graduation: GraduationCap,
+  sparkles: Sparkles,
+};
 
-export default function Journey() {
+export default function Journey({
+  journey = defaultJourney,
+}: {
+  journey?: JourneyData;
+}) {
+  const pillars =
+    journey.notePillars && journey.notePillars.length > 0
+      ? journey.notePillars
+      : ["LEARN", "BUILD", "GROW"];
+
   return (
     <section
       className="section-wrap section-block"
@@ -46,32 +44,30 @@ export default function Journey() {
 
       <div className="section-heading-row">
         <div>
-          <p className="section-overline">
-            MY ACADEMIC BACKGROUND
-          </p>
+          <p className="section-overline">{journey.overline}</p>
 
           <h2>
-            Learning today,
-            <span> building tomorrow.</span>
+            {journey.headingPrefix}{" "}
+            <span>{journey.headingAccent}</span>
           </h2>
         </div>
 
-        <p className="heading-aside">
-          My journey from secondary education to computer
-          science is driven by curiosity, continuous learning,
-          and a passion for building useful digital products.
-        </p>
+        <p className="heading-aside">{journey.aside}</p>
       </div>
 
       <div className="journey-layout">
         <div className="timeline">
-          {steps.map((step, i) => {
-            const Icon = step.Icon;
+          {journey.steps.map((step, i) => {
+            const Icon = stepIcons[step.icon] || CalendarDays;
+            const isActive =
+              typeof step.active === "boolean"
+                ? step.active
+                : i === 0;
 
             return (
               <motion.article
                 className="timeline-item"
-                key={step.title}
+                key={step.id || `${step.title}-${i}`}
                 initial={{ opacity: 0, y: 16 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
@@ -79,7 +75,7 @@ export default function Journey() {
               >
                 <span
                   className={`timeline-dot ${
-                    i === 0 ? "timeline-dot-active" : ""
+                    isActive ? "timeline-dot-active" : ""
                   }`}
                 />
 
@@ -109,26 +105,21 @@ export default function Journey() {
             <Sparkles size={21} />
           </div>
 
-          <span className="note-label">
-            CURRENT FOCUS
-          </span>
+          <span className="note-label">{journey.noteLabel}</span>
 
-          <h3>
-            Growing as a computer science student and developer.
-          </h3>
+          <h3>{journey.noteTitle}</h3>
 
-          <p>
-            Exploring modern web technologies, developing
-            real-world projects, and strengthening my skills
-            in full-stack development.
-          </p>
+          <p>{journey.noteText}</p>
 
           <div className="note-footer">
-            <span>LEARN</span>
-            <ArrowRight size={14} />
-            <span>BUILD</span>
-            <ArrowRight size={14} />
-            <span>GROW</span>
+            {pillars.map((pillar, idx) => (
+              <Fragment key={`${pillar}-${idx}`}>
+                <span>{pillar}</span>
+                {idx < pillars.length - 1 && (
+                  <ArrowRight size={14} />
+                )}
+              </Fragment>
+            ))}
           </div>
 
           <div className="note-decoration">↗</div>

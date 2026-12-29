@@ -1,12 +1,19 @@
-
 "use client";
 
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight, Code2, Menu, X } from "lucide-react";
-import { navItems } from "@/lib/data";
+import {
+  navItems,
+  profile as defaultProfile,
+  type ProfileData,
+} from "@/lib/data";
 
-export default function Navbar() {
+export default function Navbar({
+  profile = defaultProfile,
+}: {
+  profile?: ProfileData;
+}) {
   const [open, setOpen] = useState(false);
 
   return (
@@ -22,9 +29,11 @@ export default function Navbar() {
           </span>
 
           <span>
-            soliman
+            {profile.brandFirst || "soliman"}
             <span className="brand-dot">.</span>
-            <span className="brand-dev">dev</span>
+            <span className="brand-dev">
+              {profile.brandSuffix || "dev"}
+            </span>
           </span>
         </a>
 

@@ -7,14 +7,11 @@ import {
   ArrowUpRight,
   CheckCircle2,
   ExternalLink,
+  Sparkles,
 } from "lucide-react";
-import { projects } from "@/lib/data";
+import { getPortfolioContent, getProjectBySlug } from "@/lib/store";
 
-export function generateStaticParams() {
-  return projects.map((project) => ({
-    slug: project.slug,
-  }));
-}
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({
   params,
@@ -22,10 +19,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-
-  const project = projects.find(
-    (item) => item.slug === slug
-  );
+  const project = await getProjectBySlug(slug);
 
   return {
     title: project
@@ -40,30 +34,33 @@ export default async function ProjectDetails({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-
-  const project = projects.find(
-    (item) => item.slug === slug
-  );
+  const [project, content] = await Promise.all([
+    getProjectBySlug(slug),
+    getPortfolioContent(),
+  ]);
 
   if (!project) notFound();
+
+  const profile = content.profile;
 
   return (
     <main className="details-shell">
       <header className="details-header">
         <Link href="/" className="brand">
-          <span className="brand-mark">S.</span>
+          <span className="brand-mark">
+            {profile.brandMark || "S."}
+          </span>
 
           <span>
-            soliman
+            {profile.brandFirst || "soliman"}
             <span className="brand-dot">.</span>
-            <span className="brand-dev">dev</span>
+            <span className="brand-dev">
+              {profile.brandSuffix || "dev"}
+            </span>
           </span>
         </Link>
 
-        <Link
-          href="/#projects"
-          className="back-link"
-        >
+        <Link href="/#projects" className="back-link">
           <ArrowLeft size={16} />
           All projects
         </Link>
@@ -71,28 +68,22 @@ export default async function ProjectDetails({
 
       <article className="project-detail section-wrap">
         <div className="section-kicker">
-          <span>
-            PROJECT / {project.slug.toUpperCase()}
-          </span>
+          <span>PROJECT / {project.slug.toUpperCase()}</span>
           <i />
         </div>
 
-        <p className="section-overline">
-          {project.category}
-        </p>
+        <p className="section-overline">{project.category}</p>
 
         <h1>
           {project.name}
           <span>.</span>
         </h1>
 
-        <p className="detail-lead">
-          {project.summary}
-        </p>
+        <p className="detail-lead">{project.summary}</p>
 
         <div className="detail-cover">
           <Image
-            src={project.image}
+            src={project.image || "/images/screenshot-home.webp"}
             alt={`${project.name} preview`}
             fill
             priority
@@ -100,10 +91,7 @@ export default async function ProjectDetails({
           />
         </div>
 
-        {/* Project Action Buttons */}
-
         <div className="detail-actions">
-
           {project.liveUrl && (
             <a
               className="button-primary"
@@ -128,8 +116,6 @@ export default async function ProjectDetails({
             </a>
           )}
 
-          {/* GitHub Repository */}
-
           {project.repoUrl && (
             <a
               className="button-secondary"
@@ -141,45 +127,44 @@ export default async function ProjectDetails({
               <ArrowUpRight size={16} />
             </a>
           )}
-
         </div>
-
-        {/* Project Details */}
 
         <div className="detail-grid">
           <section>
-            <p className="section-overline">
-              OVERVIEW
-            </p>
-
+            <p className="section-overline">OVERVIEW</p>
             <h2>What it&apos;s about</h2>
-
             <p>{project.description}</p>
           </section>
 
           <section>
-            <p className="section-overline">
-              TECHNOLOGY
-            </p>
-
+            <p className="section-overline">TECHNOLOGY</p>
             <h2>Built with</h2>
-
             <div className="skill-tags detail-tags">
               {project.stack.map((item) => (
-                <span key={item}>
-                  {item}
-                </span>
+                <span key={item}>{item}</span>
               ))}
             </div>
           </section>
 
+          {project.implementedFeatures &&
+            project.implementedFeatures.length > 0 && (
+              <section style={{ gridColumn: "1 / -1" }}>
+                <p className="section-overline">KEY FEATURES</p>
+                <h2>Implemented features</h2>
+                <ul>
+                  {project.implementedFeatures.map((item) => (
+                    <li key={item}>
+                      <Sparkles size={17} />
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+
           <section>
-            <p className="section-overline">
-              THE PROCESS
-            </p>
-
+            <p className="section-overline">THE PROCESS</p>
             <h2>Challenges</h2>
-
             <ul>
               {project.challenges.map((item) => (
                 <li key={item}>
@@ -191,12 +176,8 @@ export default async function ProjectDetails({
           </section>
 
           <section>
-            <p className="section-overline">
-              NEXT ITERATION
-            </p>
-
+            <p className="section-overline">NEXT ITERATION</p>
             <h2>Future improvements</h2>
-
             <ul>
               {project.improvements.map((item) => (
                 <li key={item}>
@@ -208,18 +189,15 @@ export default async function ProjectDetails({
           </section>
         </div>
 
-        <Link
-          href="/#projects"
-          className="text-link detail-back"
-        >
+        <Link href="/#projects" className="text-link detail-back">
           <ArrowLeft size={16} />
           Back to all projects
         </Link>
       </article>
 
       <footer className="detail-footer">
-        © {new Date().getFullYear()} Md. Soliman Sikder
-        {" "}· Built with curiosity.
+        © {new Date().getFullYear()} {profile.name} · Built with
+        curiosity.
       </footer>
     </main>
   );
