@@ -6,6 +6,7 @@ import { getMongoDb, isMongoConfigured } from "./mongodb";
 import {
   defaultPortfolioContent,
   type ContactMessage,
+  type MessageReply,
   type PortfolioContent,
   type Project,
 } from "./data";
@@ -315,6 +316,71 @@ export async function updateContactMessage(
   const idx = list.findIndex((m) => m.id === id);
   if (idx === -1) return null;
   list[idx] = { ...list[idx], ...patch };
+  await ensureLocalDir();
+  await fs.writeFile(LOCAL_MESSAGES_FILE, JSON.stringify(list, null, 2), "utf8");
+  return list[idx];
+}
+
+export async function getContactMessageById(
+  id: string
+): Promise<ContactMessage | null> {
+  if (isMongoConfigured()) {
+    const db = await getMongoDb();
+    const col = db.collection<ContactMessage & { _id: string }>(
+      "contact_messages"
+    );
+    const doc = await col.findOne({ _id: id });
+    if (!doc) return null;
+    const { _id, ...rest } = doc;
+    return { ...rest, id: rest.id || _id };
+  }
+
+  const list = await getContactMessages();
+  return list.find((m) => m.id === id) || null;
+}
+
+export async function appendReplyToContactMessage(
+  id: string,
+  input: { subject: string; body: string }
+): Promise<ContactMessage | null> {
+  const reply: MessageReply = {
+    id: crypto.randomUUID(),
+    subject: input.subject,
+    body: input.body,
+    sentAt: new Date().toISOString(),
+  };
+
+  if (isMongoConfigured()) {
+    const db = await getMongoDb();
+    const col = db.collection<ContactMessage & { _id: string }>(
+      "contact_messages"
+    );
+    await col.updateOne(
+      { _id: id },
+      {
+        $set: { read: true },
+        $push: { replies: reply },
+      }
+    );
+    const updated = await col.findOne({ _id: id });
+    if (!updated) return null;
+    const { _id, ...rest } = updated;
+    return { ...rest, id: rest.id || _id };
+  }
+
+  const list = await getContactMessages();
+  const idx = list.findIndex((m) => m.id === id);
+  if (idx === -1) return null;
+
+  const existingReplies = Array.isArray(list[idx].replies)
+    ? list[idx].replies!
+    : [];
+  list[idx] = {
+    ...list[idx],
+    read: true,
+    replies: [...existingReplies, reply],
+  };
+
   await ensureLocalDir();
   await fs.writeFile(LOCAL_MESSAGES_FILE, JSON.stringify(list, null, 2), "utf8");
   return list[idx];

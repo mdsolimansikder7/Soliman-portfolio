@@ -942,6 +942,13 @@ export const projects: Project[] = [
   },
 ];
 
+export type MessageReply = {
+  id: string;
+  subject: string;
+  body: string;
+  sentAt: string;
+};
+
 export type ContactMessage = {
   id: string;
   name: string;
@@ -950,6 +957,7 @@ export type ContactMessage = {
   read: boolean;
   starred?: boolean;
   emailDelivered?: boolean;
+  replies?: MessageReply[];
   createdAt: string;
 };
 

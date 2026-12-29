@@ -1,14 +1,17 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import {
   CheckCheck,
   Copy,
+  CornerUpLeft,
   ExternalLink,
   Inbox,
+  Loader2,
   Mail,
   MailOpen,
   Search,
+  Send,
   Star,
   Trash2,
 } from "lucide-react";
@@ -29,6 +32,11 @@ export default function MessagesInbox({
     messages[0]?.id || null
   );
 
+  // Direct email reply composer state
+  const [replySubject, setReplySubject] = useState("");
+  const [replyBody, setReplyBody] = useState("");
+  const [sendingReply, setSendingReply] = useState(false);
+
   const filtered = useMemo(() => {
     return messages.filter((m) => {
       if (filter === "unread" && m.read) return false;
@@ -45,6 +53,12 @@ export default function MessagesInbox({
 
   const activeMessage =
     messages.find((m) => m.id === selectedId) || filtered[0] || null;
+
+  useEffect(() => {
+    if (!activeMessage) return;
+    setReplySubject(`Re: Your message on Soliman's Portfolio`);
+    setReplyBody("");
+  }, [activeMessage?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function patchMessage(
     id: string,
@@ -93,6 +107,58 @@ export default function MessagesInbox({
     }
   }
 
+  async function sendDirectEmailReply(e?: FormEvent) {
+    e?.preventDefault();
+    if (!activeMessage || sendingReply) return;
+
+    const trimmedBody = replyBody.trim();
+    if (!trimmedBody) {
+      notify("error", "Please write your reply message first.");
+      return;
+    }
+
+    setSendingReply(true);
+    try {
+      const res = await fetch("/api/admin/messages", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id: activeMessage.id,
+          subject:
+            replySubject.trim() ||
+            "Re: Your message on Soliman's Portfolio",
+          replyMessage: trimmedBody,
+        }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || "Could not send email reply.");
+      }
+
+      if (data.message) {
+        onMessagesChange(
+          messages.map((m) =>
+            m.id === activeMessage.id ? data.message : m
+          )
+        );
+      }
+
+      setReplyBody("");
+      notify(
+        "success",
+        `Email sent directly to ${activeMessage.email}!`
+      );
+    } catch (err) {
+      notify(
+        "error",
+        err instanceof Error ? err.message : "Failed to send reply email."
+      );
+    } finally {
+      setSendingReply(false);
+    }
+  }
+
   const unreadCount = messages.filter((m) => !m.read).length;
 
   return (
@@ -106,8 +172,8 @@ export default function MessagesInbox({
             Messages Inbox
           </h2>
           <p className="mt-0.5 text-xs text-[#8e969e]">
-            Every contact form submission is stored here alongside Gmail
-            delivery so you never miss an opportunity.
+            Read incoming enquiries and send formatted email replies directly
+            from here — delivered straight to the sender&apos;s inbox.
           </p>
         </div>
 
@@ -165,9 +231,11 @@ export default function MessagesInbox({
         </div>
       ) : (
         <div className="grid gap-5 lg:grid-cols-12">
-          <div className="max-h-[600px] space-y-2 overflow-y-auto pr-1 lg:col-span-5">
+          <div className="max-h-[720px] space-y-2 overflow-y-auto pr-1 lg:col-span-5">
             {filtered.map((msg) => {
               const isSelected = activeMessage?.id === msg.id;
+              const replyCount = msg.replies?.length || 0;
+
               return (
                 <div
                   key={msg.id}
@@ -179,7 +247,7 @@ export default function MessagesInbox({
                   }`}
                 >
                   <div className="flex items-start justify-between gap-2">
-                    <div className="flex items-center gap-2 min-w-0">
+                    <div className="flex min-w-0 items-center gap-2">
                       {!msg.read && (
                         <span className="h-2 w-2 shrink-0 rounded-full bg-[#c5f36a] shadow-[0_0_8px_#c5f36a]" />
                       )}
@@ -214,15 +282,24 @@ export default function MessagesInbox({
                     {msg.message}
                   </p>
 
-                  <div className="mt-2.5 flex items-center justify-between text-[10px] text-[#6e7780]">
+                  <div className="mt-2.5 flex items-center justify-between gap-2 text-[10px] text-[#6e7780]">
                     <span>
                       {new Date(msg.createdAt).toLocaleString()}
                     </span>
-                    {msg.emailDelivered && (
-                      <span className="inline-flex items-center gap-1 text-[#c5f36a]/80">
-                        <CheckCheck size={12} /> Emailed
-                      </span>
-                    )}
+
+                    <div className="flex items-center gap-2">
+                      {replyCount > 0 && (
+                        <span className="inline-flex items-center gap-1 rounded bg-[#c5f36a]/15 px-1.5 py-0.5 font-semibold text-[#c5f36a]">
+                          <CornerUpLeft size={10} />
+                          Replied{replyCount > 1 ? ` (${replyCount})` : ""}
+                        </span>
+                      )}
+                      {msg.emailDelivered && (
+                        <span className="inline-flex items-center gap-1 text-[#c5f36a]/80">
+                          <CheckCheck size={12} /> Emailed
+                        </span>
+                      )}
+                    </div>
                   </div>
                 </div>
               );
@@ -231,8 +308,9 @@ export default function MessagesInbox({
 
           <div className="lg:col-span-7">
             {activeMessage && (
-              <div className="flex h-full flex-col justify-between rounded-2xl border border-white/10 bg-[#11151a] p-6">
+              <div className="flex flex-col justify-between rounded-2xl border border-white/10 bg-[#11151a] p-6">
                 <div>
+                  {/* Sender Header */}
                   <div className="flex flex-wrap items-start justify-between gap-4 border-b border-white/10 pb-4">
                     <div>
                       <h3 className="text-lg font-bold text-[#f4f4f1]">
@@ -292,34 +370,134 @@ export default function MessagesInbox({
                     </div>
                   </div>
 
-                  <div className="mt-5 whitespace-pre-wrap rounded-xl border border-white/10 bg-[#0d1013] p-4 text-xs leading-relaxed text-[#e5e9e8]">
-                    {activeMessage.message}
+                  {/* Incoming Message Bubble */}
+                  <div className="mt-5">
+                    <span className="mb-1.5 block text-[10px] font-semibold uppercase tracking-wider text-[#8e969e]">
+                      Incoming Message
+                    </span>
+                    <div className="whitespace-pre-wrap rounded-xl border border-white/10 bg-[#0d1013] p-4 text-xs leading-relaxed text-[#e5e9e8]">
+                      {activeMessage.message}
+                    </div>
                   </div>
+
+                  {/* Sent Replies History */}
+                  {activeMessage.replies &&
+                    activeMessage.replies.length > 0 && (
+                      <div className="mt-5 space-y-3">
+                        <span className="block text-[10px] font-semibold uppercase tracking-wider text-[#c5f36a]">
+                          Sent Email Replies ({activeMessage.replies.length})
+                        </span>
+
+                        {activeMessage.replies.map((rep) => (
+                          <div
+                            key={rep.id}
+                            className="rounded-xl border border-[#c5f36a]/25 bg-[#141b12] p-4"
+                          >
+                            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-2 text-[11px]">
+                              <span className="inline-flex items-center gap-1.5 font-semibold text-[#c5f36a]">
+                                <CheckCheck size={13} />
+                                {rep.subject}
+                              </span>
+                              <span className="text-[#8e969e]">
+                                Sent {new Date(rep.sentAt).toLocaleString()}
+                              </span>
+                            </div>
+                            <p className="mt-2.5 whitespace-pre-wrap text-xs leading-relaxed text-[#e8efe4]">
+                              {rep.body}
+                            </p>
+                          </div>
+                        ))}
+                      </div>
+                    )}
                 </div>
 
-                <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-white/10 pt-4">
-                  <a
-                    href={`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(
-                      activeMessage.email
-                    )}&su=${encodeURIComponent(
-                      `Re: Your message on Soliman's Portfolio`
-                    )}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 rounded-xl bg-[#c5f36a] px-4 py-2.5 text-xs font-bold text-[#10140b] transition hover:bg-[#d5ff86]"
-                  >
-                    Reply via Gmail <ExternalLink size={14} />
-                  </a>
+                {/* Direct In-App Email Reply Composer */}
+                <form
+                  onSubmit={sendDirectEmailReply}
+                  className="mt-6 space-y-3 rounded-xl border border-[#35412f] bg-[#0e130e] p-4"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#c5f36a]">
+                      <CornerUpLeft size={14} />
+                      Direct Email Reply to {activeMessage.name}
+                    </span>
+                    <span className="text-[11px] text-[#7f8990]">
+                      To: {activeMessage.email}
+                    </span>
+                  </div>
 
-                  <a
-                    href={`mailto:${activeMessage.email}?subject=${encodeURIComponent(
-                      "Re: Your message on Soliman's Portfolio"
-                    )}`}
-                    className="inline-flex items-center gap-2 rounded-xl border border-[#343c42] bg-[#161b20] px-4 py-2.5 text-xs font-semibold text-[#d4d9dc] hover:border-white/30"
-                  >
-                    Default Mail App
-                  </a>
-                </div>
+                  <div>
+                    <label className="mb-1 block text-[11px] text-[#9da5ad]">
+                      Email Subject
+                    </label>
+                    <input
+                      type="text"
+                      value={replySubject}
+                      onChange={(e) => setReplySubject(e.target.value)}
+                      placeholder="Re: Your message on Soliman's Portfolio"
+                      className="w-full rounded-lg border border-[#2c3529] bg-[#0b0d10] px-3 py-2 text-xs text-[#f4f4f1] outline-none transition focus:border-[#c5f36a]"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="mb-1 block text-[11px] text-[#9da5ad]">
+                      Your Reply Message
+                    </label>
+                    <textarea
+                      rows={4}
+                      value={replyBody}
+                      onChange={(e) => setReplyBody(e.target.value)}
+                      onKeyDown={(e) => {
+                        if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+                          e.preventDefault();
+                          sendDirectEmailReply();
+                        }
+                      }}
+                      placeholder={`Hi ${activeMessage.name},\n\nThank you for reaching out...`}
+                      className="w-full rounded-lg border border-[#2c3529] bg-[#0b0d10] px-3.5 py-2.5 text-xs leading-relaxed text-[#f4f4f1] placeholder-[#5e6870] outline-none transition focus:border-[#c5f36a]"
+                    />
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <button
+                        type="submit"
+                        disabled={sendingReply || !replyBody.trim()}
+                        className="inline-flex items-center gap-2 rounded-xl bg-[#c5f36a] px-4 py-2.5 text-xs font-bold text-[#10140b] transition hover:bg-[#d5ff86] disabled:opacity-55"
+                      >
+                        {sendingReply ? (
+                          <>
+                            <Loader2 size={14} className="animate-spin" />
+                            Sending Email...
+                          </>
+                        ) : (
+                          <>
+                            <Send size={14} />
+                            Send Reply Email
+                          </>
+                        )}
+                      </button>
+
+                      <span className="hidden text-[10px] text-[#6e7780] sm:inline">
+                        Ctrl + Enter to send
+                      </span>
+                    </div>
+
+                    <a
+                      href={`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(
+                        activeMessage.email
+                      )}&su=${encodeURIComponent(
+                        replySubject ||
+                          "Re: Your message on Soliman's Portfolio"
+                      )}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-[11px] font-medium text-[#9da5ad] hover:text-[#c5f36a]"
+                    >
+                      Open in Gmail <ExternalLink size={12} />
+                    </a>
+                  </div>
+                </form>
               </div>
             )}
           </div>
