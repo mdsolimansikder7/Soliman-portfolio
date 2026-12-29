@@ -11,6 +11,7 @@ import {
   Eye,
   EyeOff,
   FolderKanban,
+  Globe,
   GraduationCap,
   Inbox,
   LayoutDashboard,
@@ -412,12 +413,19 @@ export default function AdminApp({
 
           <div className="flex items-center gap-2.5">
             <span
-              className={`hidden items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-medium sm:inline-flex ${
+              className={`hidden items-center gap-2 rounded-full border px-3 py-1.5 text-[11px] font-semibold sm:inline-flex ${
                 storageMode === "mongodb"
-                  ? "border-[#c5f36a]/30 bg-[#c5f36a]/10 text-[#c5f36a]"
+                  ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-300"
                   : "border-amber-500/30 bg-amber-500/10 text-amber-300"
               }`}
             >
+              <span
+                className={`h-1.5 w-1.5 rounded-full ${
+                  storageMode === "mongodb"
+                    ? "bg-emerald-400 shadow-[0_0_8px_#34d399]"
+                    : "bg-amber-400 shadow-[0_0_8px_#fbbf24]"
+                }`}
+              />
               <Database size={12} />
               {storageMode === "mongodb" ? "MongoDB" : "Local Storage"}
             </span>
@@ -426,10 +434,10 @@ export default function AdminApp({
               type="button"
               onClick={fetchDashboardData}
               title="Refresh data"
-              className="grid h-9 w-9 place-items-center rounded-lg border border-white/10 bg-[#14181d] text-[#9da5ad] transition hover:border-[#c5f36a] hover:text-[#c5f36a]"
+              className="grid h-9 w-9 place-items-center rounded-xl border border-white/10 bg-[#141920] text-[#aeb5bb] transition hover:border-[#c5f36a]/50 hover:bg-[#192028] hover:text-[#c5f36a]"
             >
               <RefreshCw
-                size={15}
+                size={14}
                 className={loadingData ? "animate-spin" : ""}
               />
             </button>
@@ -438,16 +446,24 @@ export default function AdminApp({
               href="/"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#c5f36a] px-3.5 py-2 text-xs font-bold text-[#10140b] transition hover:bg-[#d5ff86]"
+              className="group inline-flex h-9 items-center gap-2 rounded-xl border border-[#c5f36a]/45 bg-gradient-to-b from-[#1d2715] to-[#131a0e] px-3.5 text-xs font-bold text-[#dcff96] shadow-[0_0_18px_rgba(197,243,106,0.14)] transition duration-200 hover:border-[#c5f36a] hover:from-[#c5f36a] hover:to-[#a9e74a] hover:text-[#0b0f07] hover:shadow-[0_0_22px_rgba(197,243,106,0.35)]"
             >
-              Live Site <ArrowUpRight size={14} />
+              <Globe
+                size={13}
+                className="text-[#c5f36a] transition group-hover:text-[#0b0f07]"
+              />
+              <span>Live Site</span>
+              <ArrowUpRight
+                size={14}
+                className="transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+              />
             </a>
 
             <button
               type="button"
               onClick={handleLogout}
               title="Sign out"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-[#14181d] px-3 py-2 text-xs font-medium text-[#c3c9cd] transition hover:border-red-500/40 hover:text-red-400"
+              className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-white/10 bg-[#141920] px-3.5 text-xs font-semibold text-[#c3c9cd] transition hover:border-red-500/40 hover:bg-red-500/10 hover:text-red-300"
             >
               <LogOut size={14} />
               <span className="hidden sm:inline">Logout</span>
