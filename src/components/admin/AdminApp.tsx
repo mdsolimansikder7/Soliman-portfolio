@@ -398,7 +398,7 @@ export default function AdminApp({
               {sidebarOpen ? <X size={18} /> : <Menu size={18} />}
             </button>
 
-            <Link href="/admin" className="inline-flex items-center gap-2.5">
+            <Link href="/admon" className="inline-flex items-center gap-2.5">
               <span className="grid h-8 w-8 place-items-center rounded-lg border border-[#3b4149] bg-[#171c21] text-[#c5f36a]">
                 <Code2 size={16} />
               </span>
