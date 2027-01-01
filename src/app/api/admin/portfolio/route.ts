@@ -1,17 +1,19 @@
 import { NextResponse } from "next/server";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { getAdminSession } from "@/lib/auth";
 import {
   getContactMessages,
   getPortfolioContent,
   getStorageMode,
   listMediaFiles,
+  PORTFOLIO_CACHE_TAG,
   resetPortfolioContentToDefaults,
   savePortfolioContent,
 } from "@/lib/store";
 import type { PortfolioContent } from "@/lib/data";
 
 function revalidatePortfolio() {
+  revalidateTag(PORTFOLIO_CACHE_TAG);
   revalidatePath("/", "layout");
   revalidatePath("/projects/[slug]", "page");
 }

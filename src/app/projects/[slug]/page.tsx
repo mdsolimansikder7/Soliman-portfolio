@@ -9,9 +9,21 @@ import {
   ExternalLink,
   Sparkles,
 } from "lucide-react";
-import { getPortfolioContent, getProjectBySlug } from "@/lib/store";
+import {
+  getCachedPortfolioContent,
+  getProjectBySlug,
+  getVisibleProjects,
+} from "@/lib/store";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
+export const dynamicParams = true;
+
+export async function generateStaticParams() {
+  const visible = await getVisibleProjects();
+  return visible.map((project) => ({
+    slug: project.slug,
+  }));
+}
 
 export async function generateMetadata({
   params,
@@ -36,12 +48,15 @@ export default async function ProjectDetails({
   const { slug } = await params;
   const [project, content] = await Promise.all([
     getProjectBySlug(slug),
-    getPortfolioContent(),
+    getCachedPortfolioContent(),
   ]);
 
   if (!project) notFound();
 
   const profile = content.profile;
+  const imageSrc = project.image || "/images/screenshot-home.webp";
+  const skipOptimization =
+    imageSrc.startsWith("/api/") || imageSrc.startsWith("data:");
 
   return (
     <main className="details-shell">
@@ -83,10 +98,11 @@ export default async function ProjectDetails({
 
         <div className="detail-cover">
           <Image
-            src={project.image || "/images/screenshot-home.webp"}
+            src={imageSrc}
             alt={`${project.name} preview`}
             fill
             priority
+            unoptimized={skipOptimization}
             sizes="(max-width: 900px) 94vw, 1100px"
           />
         </div>

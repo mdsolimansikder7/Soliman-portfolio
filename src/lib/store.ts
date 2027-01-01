@@ -1,8 +1,12 @@
 import { promises as fs } from "fs";
 import path from "path";
 import crypto from "crypto";
+import { cache } from "react";
+import { unstable_cache } from "next/cache";
 import { Binary } from "mongodb";
 import { getMongoDb, isMongoConfigured } from "./mongodb";
+
+export const PORTFOLIO_CACHE_TAG = "portfolio-content";
 import {
   defaultPortfolioContent,
   type ContactMessage,
@@ -131,6 +135,19 @@ export async function getPortfolioContent(): Promise<PortfolioContent> {
   }
 }
 
+const getNextCachedPortfolioContent = unstable_cache(
+  async () => getPortfolioContent(),
+  ["portfolio-content-v1"],
+  {
+    tags: [PORTFOLIO_CACHE_TAG],
+    revalidate: 3600,
+  }
+);
+
+export const getCachedPortfolioContent = cache(async () =>
+  getNextCachedPortfolioContent()
+);
+
 export async function savePortfolioContent(
   nextContent: Partial<PortfolioContent>
 ): Promise<PortfolioContent> {
@@ -213,7 +230,7 @@ export async function resetPortfolioContentToDefaults(): Promise<PortfolioConten
 }
 
 export async function getVisibleProjects(): Promise<Project[]> {
-  const content = await getPortfolioContent();
+  const content = await getCachedPortfolioContent();
   return content.projects.filter((p) => !p.hidden);
 }
 
@@ -221,7 +238,7 @@ export async function getProjectBySlug(
   slug: string,
   includeHidden = false
 ): Promise<Project | null> {
-  const content = await getPortfolioContent();
+  const content = await getCachedPortfolioContent();
   const found = content.projects.find((item) => item.slug === slug);
   if (!found) return null;
   if (!includeHidden && found.hidden) return null;

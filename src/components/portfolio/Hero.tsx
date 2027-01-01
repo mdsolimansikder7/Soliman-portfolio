@@ -52,14 +52,18 @@ export default function Hero({
       ? hero.focusItems
       : defaultHero.focusItems;
 
+  const photoSrc = profile.photo || "/images/profile.png";
+  const skipPhotoOptimization =
+    photoSrc.startsWith("/api/") || photoSrc.startsWith("data:");
+
   return (
     <>
       <section className="hero section-wrap" id="home">
         <motion.div
           className="hero-copy"
-          initial={reduce ? false : { opacity: 0, y: 22 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.65 }}
+          initial={reduce ? false : { y: 14 }}
+          animate={{ y: 0 }}
+          transition={{ duration: 0.5 }}
         >
           <div className="eyebrow status-pill">
             <span className="status-dot" />
@@ -146,9 +150,9 @@ export default function Hero({
 
         <motion.div
           className="hero-visual"
-          initial={reduce ? false : { opacity: 0, scale: 0.96 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.8, delay: 0.1 }}
+          initial={reduce ? false : { scale: 0.98 }}
+          animate={{ scale: 1 }}
+          transition={{ duration: 0.55 }}
         >
           <div className="portrait-halo" />
 
@@ -170,11 +174,12 @@ export default function Hero({
 
             <div className="portrait-image-wrap">
               <Image
-                src={profile.photo || "/images/profile.png"}
+                src={photoSrc}
                 alt={`Portrait of ${profile.name}`}
                 fill
                 priority
-                sizes="(max-width: 900px) 82vw, 430px"
+                unoptimized={skipPhotoOptimization}
+                sizes="(max-width: 900px) 82vw, 340px"
                 className="portrait-image"
               />
             </div>

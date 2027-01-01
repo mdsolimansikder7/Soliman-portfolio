@@ -71,7 +71,11 @@ export default function Projects({
                   src={project.image || "/images/screenshot-home.webp"}
                   alt={`${project.name} project cover`}
                   fill
-                  sizes="(max-width: 750px) 90vw, (max-width: 1100px) 45vw, 33vw"
+                  unoptimized={
+                    (project.image || "").startsWith("/api/") ||
+                    (project.image || "").startsWith("data:")
+                  }
+                  sizes="(max-width: 750px) 90vw, (max-width: 1100px) 45vw, 360px"
                   className="project-image"
                 />
 

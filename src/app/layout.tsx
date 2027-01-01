@@ -1,8 +1,7 @@
-
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import Providers from "@/components/portfolio/Providers";
-import { SpeedInsights } from "@vercel/speed-insights/next";
+import PortfolioSpeedInsights from "@/components/portfolio/PortfolioSpeedInsights";
 
 export const metadata: Metadata = {
   title: "Md. Soliman Sikder",
@@ -24,7 +23,7 @@ export default function RootLayout({
     <html lang="en">
       <body>
         <Providers>{children}</Providers>
-        <SpeedInsights />
+        <PortfolioSpeedInsights />
       </body>
     </html>
   );

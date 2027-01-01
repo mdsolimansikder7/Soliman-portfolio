@@ -1,7 +1,11 @@
 import { NextResponse } from "next/server";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { getAdminSession } from "@/lib/auth";
-import { getPortfolioContent, savePortfolioContent } from "@/lib/store";
+import {
+  getPortfolioContent,
+  PORTFOLIO_CACHE_TAG,
+  savePortfolioContent,
+} from "@/lib/store";
 import type { Project } from "@/lib/data";
 
 function slugify(input: string): string {
@@ -44,6 +48,7 @@ function sanitizeProject(raw: Partial<Project>, fallbackSlug?: string): Project 
 }
 
 function revalidateProjects(slug?: string) {
+  revalidateTag(PORTFOLIO_CACHE_TAG);
   revalidatePath("/", "layout");
   revalidatePath("/projects/[slug]", "page");
   if (slug) {

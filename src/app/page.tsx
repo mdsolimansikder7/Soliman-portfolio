@@ -7,12 +7,12 @@ import Journey from "@/components/portfolio/Journey";
 import Projects from "@/components/portfolio/Projects";
 import Contact from "@/components/portfolio/Contact";
 import Footer from "@/components/portfolio/Footer";
-import { getPortfolioContent } from "@/lib/store";
+import { getCachedPortfolioContent } from "@/lib/store";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
 
 export async function generateMetadata(): Promise<Metadata> {
-  const content = await getPortfolioContent();
+  const content = await getCachedPortfolioContent();
   return {
     title: content.profile.name,
     description: `Portfolio of ${content.profile.name} — ${content.profile.role.toLowerCase()} building thoughtful digital experiences.`,
@@ -20,7 +20,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function HomePage() {
-  const content = await getPortfolioContent();
+  const content = await getCachedPortfolioContent();
   const visibleProjects = content.projects.filter((p) => !p.hidden);
 
   return (

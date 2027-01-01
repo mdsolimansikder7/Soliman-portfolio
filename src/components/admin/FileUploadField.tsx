@@ -20,6 +20,69 @@ type FileUploadFieldProps = {
   onUploaded?: () => void;
 };
 
+async function optimizeImageFile(file: File): Promise<File> {
+  const compressible =
+    file.type === "image/png" ||
+    file.type === "image/jpeg" ||
+    file.type === "image/webp";
+
+  if (!compressible || file.size < 160 * 1024) {
+    return file;
+  }
+
+  return new Promise((resolve) => {
+    const img = new window.Image();
+    const objectUrl = URL.createObjectURL(file);
+
+    img.onload = () => {
+      URL.revokeObjectURL(objectUrl);
+      const maxWidth = 1600;
+      const maxHeight = 1200;
+      let { width, height } = img;
+
+      if (width > maxWidth || height > maxHeight) {
+        const ratio = Math.min(maxWidth / width, maxHeight / height);
+        width = Math.round(width * ratio);
+        height = Math.round(height * ratio);
+      }
+
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) {
+        resolve(file);
+        return;
+      }
+
+      ctx.drawImage(img, 0, 0, width, height);
+      canvas.toBlob(
+        (blob) => {
+          if (!blob || blob.size >= file.size) {
+            resolve(file);
+            return;
+          }
+          const baseName = file.name.replace(/\.[^.]+$/, "");
+          resolve(
+            new File([blob], `${baseName}.webp`, {
+              type: "image/webp",
+            })
+          );
+        },
+        "image/webp",
+        0.85
+      );
+    };
+
+    img.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      resolve(file);
+    };
+
+    img.src = objectUrl;
+  });
+}
+
 export default function FileUploadField({
   label,
   value,
@@ -40,8 +103,9 @@ export default function FileUploadField({
     setError(null);
 
     try {
+      const preparedFile = await optimizeImageFile(file);
       const formData = new FormData();
-      formData.append("file", file);
+      formData.append("file", preparedFile);
 
       const res = await fetch("/api/admin/upload", {
         method: "POST",
