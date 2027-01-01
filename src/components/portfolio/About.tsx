@@ -1,6 +1,3 @@
-"use client";
-
-import { motion } from "framer-motion";
 import {
   Code2,
   Globe2,
@@ -39,26 +36,16 @@ export default function About({
       </div>
 
       <div className="about-grid">
-        <motion.div
-          className="about-heading"
-          initial={{ opacity: 0, y: 18 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-        >
+        <div className="about-heading">
           <p className="section-overline">{about.overline}</p>
           <h2>
             {about.headingLine1}
             <br />
             <span>{about.headingAccent}</span>
           </h2>
-        </motion.div>
+        </div>
 
-        <motion.div
-          className="about-copy"
-          initial={{ opacity: 0, y: 18 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-        >
+        <div className="about-copy">
           {about.paragraphs.map((para, idx) => (
             <p key={idx}>{para}</p>
           ))}
@@ -71,20 +58,16 @@ export default function About({
           >
             {about.githubLinkText} <span>↗</span>
           </a>
-        </motion.div>
+        </div>
       </div>
 
       <div className="principle-grid">
         {about.principles.map((v, i) => {
           const Icon = iconMap[v.icon] || Code2;
           return (
-            <motion.article
+            <article
               className="principle-card"
               key={`${v.title}-${i}`}
-              initial={{ opacity: 0, y: 18 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: i * 0.08 }}
             >
               <div className="principle-icon">
                 <Icon size={20} />
@@ -94,7 +77,7 @@ export default function About({
               <span className="card-index">
                 {String(i + 1).padStart(2, "0")}
               </span>
-            </motion.article>
+            </article>
           );
         })}
       </div>

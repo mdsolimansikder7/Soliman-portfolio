@@ -1,6 +1,3 @@
-"use client";
-
-import { motion } from "framer-motion";
 import { Code2, Globe2, Layers3 } from "lucide-react";
 import {
   defaultSkillsSection,
@@ -48,13 +45,9 @@ export default function Skills({
             fallbackIcons[i % fallbackIcons.length];
 
           return (
-            <motion.article
+            <article
               className="skill-panel"
               key={group.id || `${group.title}-${i}`}
-              initial={{ opacity: 0, y: 18 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: i * 0.08 }}
             >
               <div className="skill-panel-head">
                 <span className="skill-index">
@@ -73,7 +66,7 @@ export default function Skills({
                   <span key={skill}>{skill}</span>
                 ))}
               </div>
-            </motion.article>
+            </article>
           );
         })}
       </div>

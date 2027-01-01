@@ -464,12 +464,34 @@ button {
 
 .code-card {
     top: 20%;
-    right: -2%
+    right: -2%;
+    animation: heroFloatUp 5s ease-in-out infinite;
+    will-change: transform
 }
 
 .stack-card {
     bottom: 16%;
-    left: -3%
+    left: -3%;
+    animation: heroFloatDown 4.5s ease-in-out infinite;
+    will-change: transform
+}
+
+@keyframes heroFloatUp {
+    0%, 100% {
+        transform: translateY(0)
+    }
+    50% {
+        transform: translateY(-8px)
+    }
+}
+
+@keyframes heroFloatDown {
+    0%, 100% {
+        transform: translateY(0)
+    }
+    50% {
+        transform: translateY(8px)
+    }
 }
 
 .floating-icon {

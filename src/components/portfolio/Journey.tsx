@@ -1,7 +1,4 @@
-"use client";
-
 import { Fragment } from "react";
-import { motion } from "framer-motion";
 import {
   CalendarDays,
   GraduationCap,
@@ -65,13 +62,9 @@ export default function Journey({
                 : i === 0;
 
             return (
-              <motion.article
+              <article
                 className="timeline-item"
                 key={step.id || `${step.title}-${i}`}
-                initial={{ opacity: 0, y: 16 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: i * 0.08 }}
               >
                 <span
                   className={`timeline-dot ${
@@ -90,17 +83,12 @@ export default function Journey({
                 </div>
 
                 <p>{step.text}</p>
-              </motion.article>
+              </article>
             );
           })}
         </div>
 
-        <motion.aside
-          className="journey-note"
-          initial={{ opacity: 0, x: 15 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          viewport={{ once: true }}
-        >
+        <aside className="journey-note">
           <div className="note-spark">
             <Sparkles size={21} />
           </div>
@@ -123,7 +111,7 @@ export default function Journey({
           </div>
 
           <div className="note-decoration">↗</div>
-        </motion.aside>
+        </aside>
       </div>
     </section>
   );

@@ -54,9 +54,6 @@ export default async function ProjectDetails({
   if (!project) notFound();
 
   const profile = content.profile;
-  const imageSrc = project.image || "/images/screenshot-home.webp";
-  const skipOptimization =
-    imageSrc.startsWith("/api/") || imageSrc.startsWith("data:");
 
   return (
     <main className="details-shell">
@@ -98,11 +95,10 @@ export default async function ProjectDetails({
 
         <div className="detail-cover">
           <Image
-            src={imageSrc}
+            src={project.image || "/images/screenshot-home.webp"}
             alt={`${project.name} preview`}
             fill
             priority
-            unoptimized={skipOptimization}
             sizes="(max-width: 900px) 94vw, 1100px"
           />
         </div>

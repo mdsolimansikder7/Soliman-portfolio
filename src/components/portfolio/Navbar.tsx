@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight, Code2, Menu, X } from "lucide-react";
 import {
   navItems,
@@ -68,28 +67,23 @@ export default function Navbar({
         </button>
       </div>
 
-      <AnimatePresence>
-        {open && (
-          <motion.nav
-            className="mobile-nav"
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            aria-label="Mobile navigation"
-          >
-            {navItems.map((item) => (
-              <a
-                key={item.href}
-                href={item.href}
-                onClick={() => setOpen(false)}
-              >
-                {item.label}
-                <ArrowUpRight size={15} />
-              </a>
-            ))}
-          </motion.nav>
-        )}
-      </AnimatePresence>
+      {open && (
+        <nav
+          className="mobile-nav"
+          aria-label="Mobile navigation"
+        >
+          {navItems.map((item) => (
+            <a
+              key={item.href}
+              href={item.href}
+              onClick={() => setOpen(false)}
+            >
+              {item.label}
+              <ArrowUpRight size={15} />
+            </a>
+          ))}
+        </nav>
+      )}
     </header>
   );
 }

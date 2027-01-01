@@ -1,8 +1,5 @@
-"use client";
-
 import { Fragment } from "react";
 import Image from "next/image";
-import { motion, useReducedMotion } from "framer-motion";
 import {
   ArrowDown,
   ArrowDownRight,
@@ -27,22 +24,6 @@ export default function Hero({
   profile?: ProfileData;
   hero?: HeroData;
 }) {
-  const reduce = useReducedMotion();
-
-  const resume = () => {
-    if (profile.resumePath) {
-      window.open(
-        profile.resumePath,
-        "_blank",
-        "noopener,noreferrer"
-      );
-    } else {
-      window.alert(
-        "Resume coming soon. Please email me for a copy."
-      );
-    }
-  };
-
   const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(
     profile.email
   )}`;
@@ -52,19 +33,10 @@ export default function Hero({
       ? hero.focusItems
       : defaultHero.focusItems;
 
-  const photoSrc = profile.photo || "/images/profile.png";
-  const skipPhotoOptimization =
-    photoSrc.startsWith("/api/") || photoSrc.startsWith("data:");
-
   return (
     <>
       <section className="hero section-wrap" id="home">
-        <motion.div
-          className="hero-copy"
-          initial={reduce ? false : { y: 14 }}
-          animate={{ y: 0 }}
-          transition={{ duration: 0.5 }}
-        >
+        <div className="hero-copy">
           <div className="eyebrow status-pill">
             <span className="status-dot" />
             {hero.badgeRole}
@@ -95,15 +67,24 @@ export default function Hero({
               <ArrowDownRight size={18} />
             </a>
 
-            <button
-              type="button"
-              className="button-secondary"
-              onClick={resume}
-            >
-              <Download size={16} />
-              {hero.resumeButtonText || "Resume"}
-              <ArrowUpRight size={14} />
-            </button>
+            {profile.resumePath ? (
+              <a
+                href={profile.resumePath}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="button-secondary"
+              >
+                <Download size={16} />
+                {hero.resumeButtonText || "Resume"}
+                <ArrowUpRight size={14} />
+              </a>
+            ) : (
+              <a href="#contact" className="button-secondary">
+                <Download size={16} />
+                {hero.resumeButtonText || "Resume"}
+                <ArrowUpRight size={14} />
+              </a>
+            )}
           </div>
 
           <div className="hero-socials">
@@ -146,14 +127,9 @@ export default function Hero({
               {profile.location}
             </span>
           </div>
-        </motion.div>
+        </div>
 
-        <motion.div
-          className="hero-visual"
-          initial={reduce ? false : { scale: 0.98 }}
-          animate={{ scale: 1 }}
-          transition={{ duration: 0.55 }}
-        >
+        <div className="hero-visual">
           <div className="portrait-halo" />
 
           <div className="portrait-orbit orbit-a">
@@ -174,11 +150,12 @@ export default function Hero({
 
             <div className="portrait-image-wrap">
               <Image
-                src={photoSrc}
+                src={profile.photo || "/images/profile.png"}
                 alt={`Portrait of ${profile.name}`}
                 fill
                 priority
-                unoptimized={skipPhotoOptimization}
+                fetchPriority="high"
+                decoding="sync"
                 sizes="(max-width: 900px) 82vw, 340px"
                 className="portrait-image"
               />
@@ -190,15 +167,7 @@ export default function Hero({
             </div>
           </div>
 
-          <motion.div
-            className="floating-card code-card"
-            animate={reduce ? undefined : { y: [0, -8, 0] }}
-            transition={{
-              duration: 5,
-              repeat: Infinity,
-              ease: "easeInOut",
-            }}
-          >
+          <div className="floating-card code-card">
             <span className="floating-icon">
               <Braces size={18} />
             </span>
@@ -207,17 +176,9 @@ export default function Hero({
               <strong>{hero.floatingCard1Title}</strong>
               <small>{hero.floatingCard1Sub}</small>
             </div>
-          </motion.div>
+          </div>
 
-          <motion.div
-            className="floating-card stack-card"
-            animate={reduce ? undefined : { y: [0, 8, 0] }}
-            transition={{
-              duration: 4.5,
-              repeat: Infinity,
-              ease: "easeInOut",
-            }}
-          >
+          <div className="floating-card stack-card">
             <span className="stack-pips">
               <i>R</i>
               <i>N</i>
@@ -228,7 +189,7 @@ export default function Hero({
               <strong>{hero.floatingCard2Title}</strong>
               <small>{hero.floatingCard2Sub}</small>
             </div>
-          </motion.div>
+          </div>
 
           <span className="visual-coordinate coord-top">
             {hero.coordTop}
@@ -237,7 +198,7 @@ export default function Hero({
           <span className="visual-coordinate coord-bottom">
             {hero.coordBottom}
           </span>
-        </motion.div>
+        </div>
 
         <a href="#about" className="scroll-cue">
           <span className="scroll-line" />

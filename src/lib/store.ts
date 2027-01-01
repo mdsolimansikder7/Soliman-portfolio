@@ -428,21 +428,68 @@ type MongoMediaDoc = MediaRecord & {
   data: Binary;
 };
 
+async function compressRasterImageIfLarge(
+  buffer: Buffer,
+  mimeType: string
+): Promise<{ buffer: Buffer; mimeType: string; compressed: boolean }> {
+  const isCompressible =
+    mimeType === "image/png" ||
+    mimeType === "image/jpeg" ||
+    mimeType === "image/webp";
+
+  if (!isCompressible || buffer.byteLength < 90 * 1024) {
+    return { buffer, mimeType, compressed: false };
+  }
+
+  try {
+    const sharpMod = await import("sharp");
+    const sharp = sharpMod.default;
+    const optimized = await sharp(buffer)
+      .resize({
+        width: 1400,
+        height: 1050,
+        fit: "inside",
+        withoutEnlargement: true,
+      })
+      .webp({ quality: 82, effort: 4 })
+      .toBuffer();
+
+    if (optimized.byteLength < buffer.byteLength * 0.85) {
+      return {
+        buffer: optimized,
+        mimeType: "image/webp",
+        compressed: true,
+      };
+    }
+  } catch {
+    // Fallback to original buffer if sharp is unavailable
+  }
+
+  return { buffer, mimeType, compressed: false };
+}
+
 export async function saveMediaFile(input: {
   filename: string;
   mimeType: string;
   buffer: Buffer;
 }): Promise<MediaRecord & { url: string }> {
-  const safeExt = path
-    .extname(input.filename || "")
-    .replace(/[^a-zA-Z0-9.]/g, "")
-    .toLowerCase();
+  const optimized = await compressRasterImageIfLarge(
+    input.buffer,
+    input.mimeType || "application/octet-stream"
+  );
+  const finalBuffer = optimized.buffer;
+  const finalMime = optimized.mimeType;
+
+  const rawExt = optimized.compressed
+    ? ".webp"
+    : path.extname(input.filename || "");
+  const safeExt = rawExt.replace(/[^a-zA-Z0-9.]/g, "").toLowerCase();
   const id = `${crypto.randomUUID()}${safeExt}`;
   const meta: MediaRecord = {
     id,
     filename: input.filename || id,
-    mimeType: input.mimeType || "application/octet-stream",
-    size: input.buffer.byteLength,
+    mimeType: finalMime,
+    size: finalBuffer.byteLength,
     createdAt: new Date().toISOString(),
   };
 
@@ -452,7 +499,7 @@ export async function saveMediaFile(input: {
     await col.insertOne({
       _id: id,
       ...meta,
-      data: new Binary(input.buffer),
+      data: new Binary(finalBuffer),
     });
     return { ...meta, url: `/api/media/${encodeURIComponent(id)}` };
   }
@@ -460,8 +507,8 @@ export async function saveMediaFile(input: {
   await ensureLocalDir();
   const filePath = path.join(LOCAL_MEDIA_DIR, id);
   const metaPath = path.join(LOCAL_MEDIA_DIR, `${id}.json`);
-  await fs.writeFile(filePath, input.buffer);
-  await fs.writeFile(metaPath, JSON.stringify(meta, null, 2), "utf8");
+  await fs.writeFile(filePath, finalBuffer);
+  await fs.writeFile(metaPath, JSON.stringify(meta, null, "  "), "utf8");
   return { ...meta, url: `/api/media/${encodeURIComponent(id)}` };
 }
 
@@ -477,6 +524,43 @@ export async function getMediaFile(
       const doc = await col.findOne({ _id: safeId });
       if (!doc) return null;
       const rawBuffer = Buffer.from(doc.data.buffer);
+
+      // Auto-upgrade legacy oversized PNG/JPEG uploads in MongoDB once in-place
+      if (
+        (doc.mimeType === "image/png" ||
+          doc.mimeType === "image/jpeg" ||
+          (doc.mimeType === "image/webp" && rawBuffer.byteLength > 180 * 1024)) &&
+        rawBuffer.byteLength > 120 * 1024
+      ) {
+        const upgraded = await compressRasterImageIfLarge(
+          rawBuffer,
+          doc.mimeType
+        );
+        if (upgraded.compressed) {
+          await col
+            .updateOne(
+              { _id: safeId },
+              {
+                $set: {
+                  mimeType: upgraded.mimeType,
+                  size: upgraded.buffer.byteLength,
+                  data: new Binary(upgraded.buffer),
+                },
+              }
+            )
+            .catch(() => {});
+
+          return {
+            id: doc.id,
+            filename: doc.filename,
+            mimeType: upgraded.mimeType,
+            size: upgraded.buffer.byteLength,
+            createdAt: doc.createdAt,
+            buffer: upgraded.buffer,
+          };
+        }
+      }
+
       return {
         id: doc.id,
         filename: doc.filename,

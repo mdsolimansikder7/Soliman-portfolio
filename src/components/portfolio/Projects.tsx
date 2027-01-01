@@ -1,8 +1,5 @@
-"use client";
-
 import Image from "next/image";
 import Link from "next/link";
-import { motion } from "framer-motion";
 import { ArrowUpRight, Sparkles } from "lucide-react";
 import {
   projects as defaultProjects,
@@ -54,13 +51,9 @@ export default function Projects({
 
       <div className="projects-grid">
         {visibleProjects.map((project, i) => (
-          <motion.article
+          <article
             className="project-card"
             key={project.slug}
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: i * 0.08 }}
           >
             <Link
               className="project-art-link"
@@ -71,10 +64,8 @@ export default function Projects({
                   src={project.image || "/images/screenshot-home.webp"}
                   alt={`${project.name} project cover`}
                   fill
-                  unoptimized={
-                    (project.image || "").startsWith("/api/") ||
-                    (project.image || "").startsWith("data:")
-                  }
+                  loading="lazy"
+                  decoding="async"
                   sizes="(max-width: 750px) 90vw, (max-width: 1100px) 45vw, 360px"
                   className="project-image"
                 />
@@ -132,7 +123,7 @@ export default function Projects({
                 )}
               </div>
             </div>
-          </motion.article>
+          </article>
         ))}
       </div>
 

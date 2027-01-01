@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { motion } from "framer-motion";
 import {
   ArrowUpRight,
   AtSign,
@@ -227,13 +226,10 @@ export default function Contact({
             </div>
           </div>
 
-          <motion.form
+          <form
             id="contact-form"
             className="contact-form"
             onSubmit={submit}
-            initial={{ opacity: 0, y: 18 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
           >
             <div className="form-heading">
               <span>01 — YOUR DETAILS</span>
@@ -310,7 +306,7 @@ export default function Contact({
               <Mail size={13} />
               Your message will be sent directly to my inbox.
             </p>
-          </motion.form>
+          </form>
         </div>
       </section>
     </>
